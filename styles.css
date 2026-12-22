@@ -1817,12 +1817,19 @@ textarea:focus {
   box-shadow: var(--shadow-sm);
 }
 
+.guide-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
 .guide-number {
   display: inline-grid;
   place-items: center;
+  flex: 0 0 auto;
   width: 34px;
   height: 34px;
-  margin-bottom: 12px;
   border-radius: 11px;
   background: var(--wa-soft);
   color: var(--brand);
@@ -1831,8 +1838,10 @@ textarea:focus {
 }
 
 .guide-card h3 {
-  margin: 0 0 8px;
+  margin: 0;
+  min-width: 0;
   font-size: 1.05rem;
+  line-height: 1.55;
 }
 
 .guide-card p {
