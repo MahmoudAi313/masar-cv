@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="مسار CV">
+  <rect width="32" height="32" rx="8" fill="#0f766e"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 7h-8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12z"/>
+    <polyline points="19 7 19 12 23 12"/>
+    <path d="m13 19 2 2 4-4"/>
+  </g>
+</svg>
