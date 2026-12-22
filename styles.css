@@ -2263,3 +2263,20 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* 20. Bidi isolation ------------------------------------------------------- */
+/* Numbers, Latin runs and parenthesised numbers stay whole inside RTL text:
+   no mid-phrase line breaks, no flipped minus sign. */
+.nb {
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.score-num,
+.score-denom,
+.stat-chip,
+.pts-badge,
+.loc-badge,
+.match-pill {
+  unicode-bidi: isolate;
+}

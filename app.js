@@ -1315,6 +1315,47 @@ linkedin.com/in/saramansour
     requestAnimationFrame(step);
   }
 
+  /* Bidi isolation: in RTL text a Latin/number run or a parenthesised number
+     can split across lines and flip its sign, e.g. "(1" / "فقط)" or "4-".
+     Wrapping each run in <bdi class="nb"> keeps it whole and correctly ordered. */
+  const BIDI_RUN = /\(([^()]{0,48}?\d[^()]{0,48}?)\)|(\d+(?:[.,]\d+)?%?)/g;
+
+  function isolateBidiNumbers(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const targets = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.nodeValue || !/\d/.test(node.nodeValue)) continue;
+      if (node.parentElement && node.parentElement.closest('bdi, script, style, [dir="ltr"], .finding-quote')) continue;
+      targets.push(node);
+    }
+    targets.forEach((node) => {
+      const text = node.nodeValue;
+      BIDI_RUN.lastIndex = 0;
+      if (!BIDI_RUN.test(text)) return;
+      BIDI_RUN.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let match;
+      while ((match = BIDI_RUN.exec(text))) {
+        if (match.index > last) frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+        const unit = document.createElement('bdi');
+        unit.className = 'nb';
+        if (match[1] !== undefined) {
+          unit.textContent = `(${match[1]})`;
+        } else {
+          unit.setAttribute('dir', 'ltr');
+          unit.textContent = match[2];
+        }
+        frag.appendChild(unit);
+        last = match.index + match[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
+  }
+
   const SEVERITY_ICONS = {
     critical: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
     warning: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>`,
@@ -1334,7 +1375,7 @@ linkedin.com/in/saramansour
 
     list.innerHTML = items.map((item) => {
       const badge = item.delta > 0
-        ? `<span class="pts-badge${item.severity === 'critical' ? '' : ' warn'}">تأثير: -${item.delta} نقطة</span>`
+        ? `<span class="pts-badge${item.severity === 'critical' ? '' : ' warn'}">تأثير: <bdi dir="ltr">\u2212${item.delta}</bdi> نقطة</span>`
         : '';
       const quote = item.quote
         ? `<div class="finding-quote" dir="auto">${escapeHtml(item.quote)}</div>`
@@ -1360,6 +1401,7 @@ linkedin.com/in/saramansour
         </li>
       `;
     }).join('');
+    isolateBidiNumbers(list);
   }
 
   function renderReport(report) {
@@ -1385,6 +1427,7 @@ linkedin.com/in/saramansour
     ];
     if (report.pageCount) stats.unshift(`الصفحات: ${report.pageCount}`);
     $('quickStats').innerHTML = stats.map((stat) => `<span class="stat-chip">${escapeHtml(stat)}</span>`).join('');
+    isolateBidiNumbers($('quickStats'));
 
     const planCard = $('actionPlanCard');
     if (report.topActions.length) {
@@ -1392,6 +1435,7 @@ linkedin.com/in/saramansour
       $('actionPlanList').innerHTML = report.topActions
         .map((action) => `<li><strong>[${escapeHtml(action.location)}]</strong> ${escapeHtml(action.title)}${action.fix ? ` — ${escapeHtml(action.fix)}` : ''}</li>`)
         .join('');
+      isolateBidiNumbers($('actionPlanList'));
     } else {
       planCard.classList.add('hidden');
       $('actionPlanList').innerHTML = '';
@@ -1419,6 +1463,7 @@ linkedin.com/in/saramansour
         </div>
       `;
     }).join('');
+    isolateBidiNumbers($('breakdownGrid'));
 
     const keywordsPanel = $('keywordsPanel');
     const keywords = report.keywordData;
@@ -1426,11 +1471,11 @@ linkedin.com/in/saramansour
       keywordsPanel.classList.remove('hidden');
       if (keywords.mode === 'jd') {
         $('keywordsTitle').textContent = 'مطابقة الكلمات المفتاحية مع وصف الوظيفة';
-        $('keywordsMatchBadge').textContent = `تطابق ${keywords.matchPercent}%`;
+        $('keywordsMatchBadge').innerHTML = `تطابق <bdi dir="ltr">${keywords.matchPercent}%</bdi>`;
         $('keywordsSubtitle').textContent = 'الكلمات المستخرجة من إعلان الوظيفة مقارنةً بمحتوى سيرتك الذاتية.';
       } else {
         $('keywordsTitle').textContent = 'المهارات والكلمات المفتاحية المكتشفة';
-        $('keywordsMatchBadge').textContent = `${keywords.found.length} مهارة مرصودة`;
+        $('keywordsMatchBadge').innerHTML = `<bdi class="nb">${keywords.found.length}</bdi> مهارة مرصودة`;
         $('keywordsSubtitle').textContent = 'لم تُضف وصفاً للوظيفة، لذا فحصنا المهارات العامة. أضف إعلان الوظيفة من الأعلى لمقارنة مخصصة.';
       }
 
