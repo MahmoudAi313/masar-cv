@@ -20,12 +20,17 @@
 
   /* Visitor counter — Abacus (abacus.jasoncameron.dev): no account, no key,
      no cookies. One hit per browser per day, so a refresh does not inflate it.
-     Anything unexpected (error, 2s timeout, bad value) hides the block. */
+     Two attempts with an 8s timeout each. If both fail, the last number this
+     browser saw is shown instead of hiding the block; with nothing stored the
+     block stays hidden rather than showing a wrong number. */
   const COUNTER = {
     hitUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/visits',
     getUrl: 'https://abacus.jasoncameron.dev/get/masar-cv/visits',
     dayKey: 'masar-cv:visit-day',
-    timeoutMs: 2000,
+    cacheKey: 'masar-cv:last-visits',
+    timeoutMs: 8000,
+    attempts: 2,
+    retryDelayMs: 700,
   };
 
   function visitDayStamp() {
@@ -57,12 +62,30 @@
     }
   }
 
-  async function fetchVisitCount() {
-    const alreadyCounted = readVisitFlag();
+  function readCachedCount() {
+    try {
+      const stored = Number(localStorage.getItem(COUNTER.cacheKey));
+      return Number.isFinite(stored) && stored > 0 ? stored : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeCachedCount(value) {
+    try {
+      localStorage.setItem(COUNTER.cacheKey, String(value));
+    } catch (error) {
+      /* private mode: nothing remembered, the live number still shows */
+    }
+  }
+
+  /* One request, one timeout. `hit` counts this visit; otherwise it only reads
+     the count back. Returns null on any problem (error, timeout, bad value). */
+  async function requestVisitCount(hit) {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), COUNTER.timeoutMs) : null;
     try {
-      const response = await fetch(alreadyCounted ? COUNTER.getUrl : COUNTER.hitUrl, {
+      const response = await fetch(hit ? COUNTER.hitUrl : COUNTER.getUrl, {
         signal: controller ? controller.signal : undefined,
         cache: 'no-store',
         headers: { Accept: 'application/json' },
@@ -71,7 +94,7 @@
       const data = await response.json();
       const value = Number(data && (data.value !== undefined ? data.value : data.count));
       if (!Number.isFinite(value) || value <= 0) return null;
-      if (!alreadyCounted) writeVisitFlag();
+      if (hit) writeVisitFlag();
       return value;
     } catch (error) {
       return null;
@@ -80,8 +103,33 @@
     }
   }
 
+  function waitForRetry() {
+    return new Promise((resolve) => setTimeout(resolve, COUNTER.retryDelayMs));
+  }
+
+  /* Two attempts, then the last number this browser saw. A retry only reads the
+     count: the first hit may have reached the server even if its answer did not
+     come back, and counting the same visit twice would be worse than waiting. */
+  async function fetchVisitCount() {
+    let hit = !readVisitFlag();
+    for (let attempt = 1; attempt <= COUNTER.attempts; attempt += 1) {
+      const value = await requestVisitCount(hit);
+      if (value !== null) {
+        writeCachedCount(value);
+        return value;
+      }
+      hit = false;
+      if (attempt < COUNTER.attempts) await waitForRetry();
+    }
+    return readCachedCount();
+  }
+
   const COUNTER_HOOK = (slot) => {
     slot.className = 'footer-visits';
+    const cached = readCachedCount();
+    if (cached !== null) {
+      slot.innerHTML = `زيارة للموقع: <bdi dir="ltr">${formatVisitCount(cached)}</bdi>`;
+    }
     fetchVisitCount().then((count) => {
       if (count === null) {
         slot.remove();
