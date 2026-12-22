@@ -1318,7 +1318,7 @@ linkedin.com/in/saramansour
   /* Bidi isolation: in RTL text a Latin/number run or a parenthesised number
      can split across lines and flip its sign, e.g. "(1" / "فقط)" or "4-".
      Wrapping each run in <bdi class="nb"> keeps it whole and correctly ordered. */
-  const BIDI_RUN = /\(([^()]{0,48}?\d[^()]{0,48}?)\)|(\d+(?:[.,]\d+)?%?)/g;
+  const BIDI_RUN = /\(([^()]{0,48}?\d[^()]{0,48}?)\)|(\d+(?:[.,]\d+)?(?:\s*[\u2013\u2014-]\s*\d+(?:[.,]\d+)?)?%?)/g;
 
   function isolateBidiNumbers(root) {
     if (!root) return;
