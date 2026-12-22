@@ -1650,6 +1650,8 @@ linkedin.com/in/saramansour
 
     const section = $('resultsSection');
     section.classList.remove('hidden');
+    const denom = $('scoreDenom');
+    if (denom) denom.hidden = false;
     animateScore(report.score, report.tier.color);
     requestAnimationFrame(() => {
       document.querySelectorAll('#breakdownGrid .bar-track > span').forEach((bar) => {

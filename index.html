@@ -25,7 +25,7 @@
        URL with ?v=<new version> so the browser fetches a fresh copy once. */
     (function () {
       try {
-        var V = '2026-12-22-4';
+        var V = '2026-12-22-5';
         fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
           .then(function (response) { return response.ok ? response.text() : null; })
           .then(function (text) {
@@ -395,15 +395,15 @@
               <circle class="gauge-arc" id="scoreGaugeArc" cx="90" cy="90" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52"></circle>
             </svg>
             <div class="gauge-center">
-              <span id="scoreValue" class="score-num">0</span>
-              <span class="score-denom">من 100</span>
+              <span id="scoreValue" class="score-num">—</span>
+              <span class="score-denom" id="scoreDenom" hidden>من 100</span>
             </div>
           </div>
 
           <div class="verdict-copy">
             <span class="tier-badge" id="tierBadge">—</span>
-            <h3 id="verdictTitle">—</h3>
-            <p id="verdictDesc">—</p>
+            <h3 id="verdictTitle">ارفع ملفك عشان تبدأ</h3>
+            <p id="verdictDesc">النتيجة وتفاصيل الأخطاء هتظهر هنا بعد ما تحلل سيرتك.</p>
             <div class="quick-stats" id="quickStats"></div>
           </div>
         </div>
@@ -476,10 +476,10 @@
             <p>كل ملاحظة موضّح معها القسم/السطر المتأثر، النص الذي تم رصده، ومثال عملي للإصلاح.</p>
           </div>
           <div class="findings-tabs" role="tablist" aria-label="تصنيف الملاحظات">
-            <button type="button" role="tab" aria-selected="true" class="f-tab active" data-filter="all">الكل (<span id="countAll">0</span>)</button>
-            <button type="button" role="tab" aria-selected="false" class="f-tab" data-filter="critical">أخطاء مهمة (<span id="countCritical">0</span>)</button>
-            <button type="button" role="tab" aria-selected="false" class="f-tab" data-filter="warning">تحسينات (<span id="countWarning">0</span>)</button>
-            <button type="button" role="tab" aria-selected="false" class="f-tab" data-filter="pass">نقاط قوة (<span id="countPass">0</span>)</button>
+            <button type="button" role="tab" aria-selected="true" class="f-tab active" data-filter="all">الكل (<span id="countAll">—</span>)</button>
+            <button type="button" role="tab" aria-selected="false" class="f-tab" data-filter="critical">أخطاء مهمة (<span id="countCritical">—</span>)</button>
+            <button type="button" role="tab" aria-selected="false" class="f-tab" data-filter="warning">تحسينات (<span id="countWarning">—</span>)</button>
+            <button type="button" role="tab" aria-selected="false" class="f-tab" data-filter="pass">نقاط قوة (<span id="countPass">—</span>)</button>
           </div>
           <ul class="findings-list" id="findingsList"></ul>
         </div>
@@ -641,6 +641,6 @@
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <!-- pdf.js and mammoth.js are loaded from assets/vendor/ only when a PDF or DOCX is uploaded -->
-  <script src="app.js?v=6" defer></script>
+  <script src="app.js?v=7" defer></script>
 </body>
 </html>
