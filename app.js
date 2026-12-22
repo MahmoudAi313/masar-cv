@@ -1389,10 +1389,10 @@ linkedin.com/in/saramansour
 
   function buildWhatsAppMessage(report) {
     const lines = [
-      `أهلاً ${CONSULTANT_NAME} 👋`,
+      `أهلاً ${CONSULTANT_NAME}`,
       'حاولت أفحص الـ CV بتاعي على موقع *مسار CV* وده التقرير الكامل عشان يسهل عليك مراجعته:',
       '',
-      '📋 *بيانات الفحص:*',
+      '*بيانات الفحص:*',
     ];
     if (report.userName) lines.push(`• الاسم: ${report.userName}`);
     if (report.targetRole) lines.push(`• الوظيفة المستهدفة: ${report.targetRole}`);
@@ -1400,7 +1400,7 @@ linkedin.com/in/saramansour
     lines.push(`• التقييم النهائي: *${report.score}/100* — ${report.tier.badge}`);
 
     lines.push('');
-    lines.push('📊 *توزيع الدرجات:*');
+    lines.push('*توزيع الدرجات:*');
     for (const category of report.categories) {
       lines.push(`• ${category.label}: ${category.score}/${category.max}`);
     }
@@ -1408,17 +1408,17 @@ linkedin.com/in/saramansour
     const issues = report.findings.filter((finding) => finding.severity === 'critical' || finding.severity === 'warning').slice(0, 6);
     if (issues.length) {
       lines.push('');
-      lines.push('⚠️ *أماكن الأخطاء والملاحظات:*');
+      lines.push('*أماكن الأخطاء والملاحظات:*');
       issues.forEach((finding, index) => {
-        const icon = finding.severity === 'critical' ? '❌' : '🔸';
-        lines.push(`${index + 1}) ${icon} *[${finding.location}]* ${finding.title}`);
+        const tag = finding.severity === 'critical' ? 'خطأ مهم' : 'تحسين';
+        lines.push(`${index + 1}) [${tag}] *[${finding.location}]* ${finding.title}`);
         if (finding.quote) lines.push(`   «${truncate(finding.quote, 55)}»`);
       });
     }
 
     if (report.keywordData?.mode === 'jd' && report.keywordData.missing.length) {
       lines.push('');
-      lines.push(`🔑 *كلمات ناقصة من الإعلان (${report.keywordData.matchPercent}% تطابق):*`);
+      lines.push(`*كلمات ناقصة من الإعلان (${report.keywordData.matchPercent}% تطابق):*`);
       lines.push(report.keywordData.missing.slice(0, 8).join('، '));
     }
 
