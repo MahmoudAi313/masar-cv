@@ -18,12 +18,78 @@
     mammoth: 'assets/vendor/mammoth.browser.min.js',
   };
 
-  /* Visitor counter — the single place to wire a real counter.
-     Nothing is sent anywhere today and the footer stays empty.
-     To enable one later, assign a function here. It receives a <div> already
-     inserted in the footer, so it owns what the visitor sees:
-       const COUNTER_HOOK = (slot) => { slot.textContent = '…'; };            */
-  const COUNTER_HOOK = null;
+  /* Visitor counter — Abacus (abacus.jasoncameron.dev): no account, no key,
+     no cookies. One hit per browser per day, so a refresh does not inflate it.
+     Anything unexpected (error, 2s timeout, bad value) hides the block. */
+  const COUNTER = {
+    hitUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/visits',
+    getUrl: 'https://abacus.jasoncameron.dev/get/masar-cv/visits',
+    dayKey: 'masar-cv:visit-day',
+    timeoutMs: 2000,
+  };
+
+  function visitDayStamp() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function readVisitFlag() {
+    try {
+      return localStorage.getItem(COUNTER.dayKey) === visitDayStamp();
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function writeVisitFlag() {
+    try {
+      localStorage.setItem(COUNTER.dayKey, visitDayStamp());
+    } catch (error) {
+      /* private mode: count again next time, never break the page */
+    }
+  }
+
+  function formatVisitCount(value) {
+    try {
+      return new Intl.NumberFormat('en-US').format(value);
+    } catch (error) {
+      return String(value);
+    }
+  }
+
+  async function fetchVisitCount() {
+    const alreadyCounted = readVisitFlag();
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), COUNTER.timeoutMs) : null;
+    try {
+      const response = await fetch(alreadyCounted ? COUNTER.getUrl : COUNTER.hitUrl, {
+        signal: controller ? controller.signal : undefined,
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const value = Number(data && (data.value !== undefined ? data.value : data.count));
+      if (!Number.isFinite(value) || value <= 0) return null;
+      if (!alreadyCounted) writeVisitFlag();
+      return value;
+    } catch (error) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  const COUNTER_HOOK = (slot) => {
+    slot.className = 'footer-visits';
+    fetchVisitCount().then((count) => {
+      if (count === null) {
+        slot.remove();
+        return;
+      }
+      slot.innerHTML = `زيارة للموقع: <bdi dir="ltr">${formatVisitCount(count)}</bdi>`;
+    });
+  };
 
   /* ==========================================================================
      2. Sample CVs

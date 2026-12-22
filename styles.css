@@ -2289,3 +2289,52 @@ textarea:focus {
 .match-pill {
   unicode-bidi: isolate;
 }
+
+/* Pricing offer ---------------------------------------------------------- */
+.package-offer {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  color: var(--brand-ink);
+}
+
+.package-offer strong {
+  color: var(--wa-hover);
+}
+
+.package-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.package-old {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.package-save {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wa-soft);
+  color: var(--wa-hover);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.footer-visits {
+  margin-top: 10px !important;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.footer-visits bdi {
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
