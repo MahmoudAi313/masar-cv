@@ -139,6 +139,32 @@
     });
   };
 
+  /* Usage counters — same Abacus service, one hit per event, fire and forget.
+     Nothing is awaited and nothing is shown: a failure stays silent, so the
+     page behaves exactly as it would without them. */
+  const METRICS = {
+    analysesUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/analyses',
+    waClicksUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/wa-clicks',
+  };
+
+  function pingCounter(url) {
+    try {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), COUNTER.timeoutMs) : null;
+      fetch(url, {
+        signal: controller ? controller.signal : undefined,
+        cache: 'no-store',
+        keepalive: true,
+      })
+        .catch(() => {})
+        .finally(() => {
+          if (timer) clearTimeout(timer);
+        });
+    } catch (error) {
+      /* counters must never affect the page */
+    }
+  }
+
   /* ==========================================================================
      2. Sample CVs
      ========================================================================== */
@@ -1977,6 +2003,7 @@ linkedin.com/in/saramansour
         });
       })());
       renderReport(report);
+      pingCounter(METRICS.analysesUrl);
     } catch (error) {
       showError(error?.message || 'حدث خطأ أثناء قراءة الملف. جرّب لصق النص مباشرة أو رفع نسخة أخرى.');
     }
@@ -2043,6 +2070,16 @@ linkedin.com/in/saramansour
     footer.appendChild(slot);
     COUNTER_HOOK(slot);
   }
+
+  /* Every WhatsApp button counts, including the referral link whose href is
+     rewritten after a report. Capture phase so nothing can swallow the click,
+     and the link is never held up: the request is sent, not awaited. */
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (!target.closest('a[href*="wa.me"]')) return;
+    pingCounter(METRICS.waClicksUrl);
+  }, true);
 
   mountVisitorCounter();
   initWalkthrough();
