@@ -6,7 +6,7 @@
      ========================================================================== */
 
   const CONSULTANT_NAME = 'أ. محمود إبراهيم';
-  const WHATSAPP_INTL = '20128272300';
+  const WHATSAPP_INTL = '201282972300';
   const WHATSAPP_LOCAL = '01282972300';
   const MAX_FILE_BYTES = 10 * 1024 * 1024;
   const PASTED_LABEL = 'نص ملصوق';
