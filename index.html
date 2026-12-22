@@ -25,7 +25,7 @@
        URL with ?v=<new version> so the browser fetches a fresh copy once. */
     (function () {
       try {
-        var V = '2026-12-22-3';
+        var V = '2026-12-22-4';
         fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
           .then(function (response) { return response.ok ? response.text() : null; })
           .then(function (text) {
