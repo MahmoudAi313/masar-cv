@@ -25,7 +25,7 @@
        URL with ?v=<new version> so the browser fetches a fresh copy once. */
     (function () {
       try {
-        var V = '2026-12-23-1';
+        var V = '2026-12-24-1';
         fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
           .then(function (response) { return response.ok ? response.text() : null; })
           .then(function (text) {
@@ -43,7 +43,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=8" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
@@ -255,7 +255,7 @@
               <button type="button" class="pt-seg" data-goto="3" aria-label="الخطوة 4: واتساب"><span></span></button>
             </div>
 
-            <span class="player-timer" id="playerTimer">1 / 4</span>
+            <span class="player-timer" id="playerTimer" dir="ltr">1 / 4</span>
             <a href="#analyzer" class="pc-skip">ابدأ الآن</a>
           </div>
         </div>
@@ -546,7 +546,7 @@
             <li>إعداد CV عربي أو إنجليزي</li>
             <li>صياغة الملخص المهني والخبرات والمهارات</li>
             <li>تنسيق مناسب لأنظمة ATS</li>
-            <li>تسليم Word وPDF مع إمكانية التعديل</li>
+            <li>تسليم <bdi dir="ltr">Word + PDF</bdi> مع إمكانية التعديل</li>
           </ul>
         </div>
         <div class="expert-card">
@@ -571,7 +571,7 @@
         <div class="package-head">
           <p class="section-kicker">خدمة كتابة السيرة الذاتية</p>
           <h3>هنساعدك تعمل CV</h3>
-          <p>لو مش عايز تعمل الـ CV بنفسك، أ. محمود إبراهيم بيكتبه لك جاهز للإرسال: نسخة عربي أو إنجليزي، Word وPDF، تصميم منظم ومتوافق مع ATS.</p>
+          <p>لو مش عايز تعمل الـ CV بنفسك، أ. محمود إبراهيم بيكتبه لك جاهز للإرسال: نسخة عربي أو إنجليزي، بصيغتي <bdi dir="ltr">Word + PDF</bdi>، تصميم منظم ومتوافق مع ATS.</p>
           <span class="package-badge">أكتر من 1300 سيرة ذاتية اتعاملت معاها</span>
           <p class="package-offer"><strong>عرض بداية السنة</strong> — ساري حتى نهاية يناير</p>
         </div>
@@ -596,8 +596,8 @@
             <p>عربي + إنجليزي</p>
           </div>
           <ul class="package-facts">
-            <li>نسختين Word وPDF</li>
-            <li>التسليم خلال 48–72 ساعة</li>
+            <li>نسختين <bdi dir="ltr">Word + PDF</bdi></li>
+            <li>التسليم خلال <bdi>48</bdi> إلى <bdi>72</bdi> ساعة</li>
             <li>تعديلين مجانيين</li>
             <li>تصميم منظم ومتوافق مع ATS</li>
           </ul>
@@ -641,6 +641,6 @@
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <!-- pdf.js and mammoth.js are loaded from assets/vendor/ only when a PDF or DOCX is uploaded -->
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>

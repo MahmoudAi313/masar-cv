@@ -830,6 +830,8 @@ button, input, textarea {
   font-weight: 700;
   color: #cbd5e1;
   white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .pc-skip {
@@ -2304,6 +2306,7 @@ textarea:focus {
 .package-price-row {
   display: flex;
   align-items: baseline;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 4px 10px;
 }
