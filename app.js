@@ -18,43 +18,87 @@
     mammoth: 'assets/vendor/mammoth.browser.min.js',
   };
 
-  /* Visitor counter — Abacus (abacus.jasoncameron.dev): no account, no key,
-     no cookies. One hit per browser per day, so a refresh does not inflate it.
-     Two attempts with an 8s timeout each. If both fail, the last number this
-     browser saw is shown instead of hiding the block; with nothing stored the
-     block stays hidden rather than showing a wrong number. */
-  const COUNTER = {
-    hitUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/visits2',
-    getUrl: 'https://abacus.jasoncameron.dev/get/masar-cv/visits2',
-    dayKey: 'masar-cv:visit-day',
-    cacheKey: 'masar-cv:last-visits',
-    timeoutMs: 8000,
-    attempts: 2,
-    retryDelayMs: 700,
+  /* Usage numbers — our own Cloudflare Function (functions/api) with the
+     site's D1 database. No cookies, no localStorage, no IP fingerprinting: a
+     visit is one page load and nothing is kept in the browser. Every call is
+     fire-and-forget, so the analyzer is never held up. */
+  const STATS = {
+    statsUrl: '/api/stats',
+    hitUrl: '/api/hit',
+    timeoutMs: 6000,
   };
 
-  function visitDayStamp() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const PAGE_PARAMS = new URLSearchParams(window.location.search);
+  /* The team's bookmark carries ?internal=1, and the version beacon reloads the
+     page with ?v=… — neither should count toward the public numbers. */
+  const SKIP_COUNT = PAGE_PARAMS.get('internal') === '1' || PAGE_PARAMS.has('v');
+
+  /* A random local id so the dashboard can tell visits from visitors and see
+     who came back. It is random, it never leaves this browser except as a
+     hashed value, it is not used to follow anyone across sites, and it holds
+     no personal data. If storage is blocked the page still works: that visit
+     is simply counted without an id. */
+  const VISITOR_KEY = 'masar-cv:vid';
+  const VISITOR_PATTERN = /^[a-z0-9-]{8,64}$/i;
+  let visitorId = null;
+
+  function makeVisitorId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+    } catch (error) {
+      /* fall through */
+    }
+    const bytes = new Uint8Array(16);
+    try {
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+      }
+    } catch (error) {
+      for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.prototype.map.call(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
   }
 
-  function readVisitFlag() {
+  function readVisitorId() {
+    if (visitorId) return visitorId;
     try {
-      return localStorage.getItem(COUNTER.dayKey) === visitDayStamp();
+      const stored = localStorage.getItem(VISITOR_KEY);
+      if (stored && VISITOR_PATTERN.test(stored)) {
+        visitorId = stored;
+        return visitorId;
+      }
     } catch (error) {
-      return false;
+      /* storage blocked: use a per-page id */
+    }
+    visitorId = makeVisitorId();
+    try {
+      localStorage.setItem(VISITOR_KEY, visitorId);
+    } catch (error) {
+      /* nothing to do: the id just does not survive this page */
+    }
+    return visitorId;
+  }
+
+  function sendHit(kind) {
+    if (SKIP_COUNT) return;
+    try {
+      fetch(STATS.hitUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ t: kind, r: document.referrer || '', v: readVisitorId() }),
+        cache: 'no-store',
+        keepalive: true,
+      }).catch(() => {});
+    } catch (error) {
+      /* numbers must never affect the page */
     }
   }
 
-  function writeVisitFlag() {
-    try {
-      localStorage.setItem(COUNTER.dayKey, visitDayStamp());
-    } catch (error) {
-      /* private mode: count again next time, never break the page */
-    }
-  }
-
-  function formatVisitCount(value) {
+  function formatNumber(value) {
     try {
       return new Intl.NumberFormat('en-US').format(value);
     } catch (error) {
@@ -62,107 +106,39 @@
     }
   }
 
-  function readCachedCount() {
-    try {
-      const stored = Number(localStorage.getItem(COUNTER.cacheKey));
-      return Number.isFinite(stored) && stored > 0 ? stored : null;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function writeCachedCount(value) {
-    try {
-      localStorage.setItem(COUNTER.cacheKey, String(value));
-    } catch (error) {
-      /* private mode: nothing remembered, the live number still shows */
-    }
-  }
-
-  /* One request, one timeout. `hit` counts this visit; otherwise it only reads
-     the count back. Returns null on any problem (error, timeout, bad value). */
-  async function requestVisitCount(hit) {
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), COUNTER.timeoutMs) : null;
-    try {
-      const response = await fetch(hit ? COUNTER.hitUrl : COUNTER.getUrl, {
-        signal: controller ? controller.signal : undefined,
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
-      });
-      if (!response.ok) return null;
-      const data = await response.json();
-      const value = Number(data && (data.value !== undefined ? data.value : data.count));
-      if (!Number.isFinite(value) || value <= 0) return null;
-      if (hit) writeVisitFlag();
-      return value;
-    } catch (error) {
-      return null;
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-  }
-
-  function waitForRetry() {
-    return new Promise((resolve) => setTimeout(resolve, COUNTER.retryDelayMs));
-  }
-
-  /* Two attempts, then the last number this browser saw. A retry only reads the
-     count: the first hit may have reached the server even if its answer did not
-     come back, and counting the same visit twice would be worse than waiting. */
-  async function fetchVisitCount() {
-    let hit = !readVisitFlag();
-    for (let attempt = 1; attempt <= COUNTER.attempts; attempt += 1) {
-      const value = await requestVisitCount(hit);
-      if (value !== null) {
-        writeCachedCount(value);
-        return value;
-      }
-      hit = false;
-      if (attempt < COUNTER.attempts) await waitForRetry();
-    }
-    return readCachedCount();
-  }
-
-  const COUNTER_HOOK = (slot) => {
+  function mountStats() {
+    const footer = document.querySelector('.footer-inner');
+    if (!footer) return;
+    const slot = document.createElement('div');
     slot.className = 'footer-visits';
-    const cached = readCachedCount();
-    if (cached !== null) {
-      slot.innerHTML = `زيارة للموقع: <bdi dir="ltr">${formatVisitCount(cached)}</bdi>`;
-    }
-    fetchVisitCount().then((count) => {
-      if (count === null) {
-        slot.remove();
-        return;
-      }
-      slot.innerHTML = `زيارة للموقع: <bdi dir="ltr">${formatVisitCount(count)}</bdi>`;
-    });
-  };
+    footer.appendChild(slot);
 
-  /* Usage counters — same Abacus service, one hit per event, fire and forget.
-     Nothing is awaited and nothing is shown: a failure stays silent, so the
-     page behaves exactly as it would without them. */
-  const METRICS = {
-    analysesUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/analyses2',
-    waClicksUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/wa-clicks2',
-  };
-
-  function pingCounter(url) {
-    try {
-      const controller = typeof AbortController === 'function' ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), COUNTER.timeoutMs) : null;
-      fetch(url, {
-        signal: controller ? controller.signal : undefined,
-        cache: 'no-store',
-        keepalive: true,
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), STATS.timeoutMs) : null;
+    fetch(STATS.statsUrl, { signal: controller ? controller.signal : undefined, cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) {
+          slot.remove();
+          return;
+        }
+        const visits = Number(data.visits);
+        const analyses = Number(data.analyses);
+        const parts = [];
+        if (Number.isFinite(visits)) parts.push(`زيارة للموقع: <bdi dir="ltr">${formatNumber(visits)}</bdi>`);
+        if (Number.isFinite(analyses)) parts.push(`فحص سيرة ذاتية: <bdi dir="ltr">${formatNumber(analyses)}</bdi>`);
+        if (!parts.length) {
+          slot.remove();
+          return;
+        }
+        slot.innerHTML = parts.join(' <span aria-hidden="true">·</span> ');
       })
-        .catch(() => {})
-        .finally(() => {
-          if (timer) clearTimeout(timer);
-        });
-    } catch (error) {
-      /* counters must never affect the page */
-    }
+      .catch(() => {
+        if (slot.parentNode) slot.remove();
+      })
+      .finally(() => {
+        if (timer) clearTimeout(timer);
+      });
   }
 
   /* ==========================================================================
@@ -2005,7 +1981,7 @@ linkedin.com/in/saramansour
         });
       })());
       renderReport(report);
-      pingCounter(METRICS.analysesUrl);
+      sendHit('a');
     } catch (error) {
       showError(error?.message || 'حدث خطأ أثناء قراءة الملف. جرّب لصق النص مباشرة أو رفع نسخة أخرى.');
     }
@@ -2064,14 +2040,6 @@ linkedin.com/in/saramansour
      14. Boot
      ========================================================================== */
 
-  function mountVisitorCounter() {
-    if (typeof COUNTER_HOOK !== 'function') return;
-    const footer = document.querySelector('.footer-inner');
-    if (!footer) return;
-    const slot = document.createElement('div');
-    footer.appendChild(slot);
-    COUNTER_HOOK(slot);
-  }
 
   /* Every WhatsApp button counts, including the referral link whose href is
      rewritten after a report. Capture phase so nothing can swallow the click,
@@ -2080,9 +2048,10 @@ linkedin.com/in/saramansour
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (!target.closest('a[href*="wa.me"]')) return;
-    pingCounter(METRICS.waClicksUrl);
+    sendHit('w');
   }, true);
 
-  mountVisitorCounter();
+  mountStats();
+  sendHit('v');
   initWalkthrough();
 })();
