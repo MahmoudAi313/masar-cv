@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>مسار CV — لوحة الإحصائيات</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('/assets/fonts/cairo-arabic.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('/assets/fonts/cairo-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #0f766e;
+      --brand-soft: #e6f4f1;
+      --font: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 60px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.6;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    header.page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+    header.page-head h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    header.page-head .stamp { color: var(--ink-muted); font-size: 0.8rem; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .card .value.small { font-size: 1.6rem; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .card .label { color: var(--ink-secondary); font-size: 0.82rem; font-weight: 700; }
+    .card .value { font-size: 2rem; font-weight: 800; color: var(--brand); line-height: 1.2; }
+    .card .hint { color: var(--ink-muted); font-size: 0.74rem; }
+
+    section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
+    section.panel h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
+    section.panel .muted { color: var(--ink-muted); font-size: 0.8rem; }
+
+    .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--ink-secondary); font-weight: 700; font-size: 0.78rem; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.num { font-variant-numeric: tabular-nums; }
+
+    .bars { display: grid; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 88px 1fr 44px; align-items: center; gap: 10px; font-size: 0.84rem; }
+    .bar-track { background: #eef2f6; border-radius: 999px; height: 9px; overflow: hidden; }
+    .bar-fill { display: block; background: var(--brand); height: 100%; border-radius: 999px; }
+    .bar-num { color: var(--ink-secondary); font-variant-numeric: tabular-nums; text-align: left; }
+
+    .empty { color: var(--ink-muted); font-size: 0.85rem; }
+
+    form.gate { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; max-width: 460px; margin: 40px auto; }
+    form.gate h1 { margin: 0 0 6px; font-size: 1.1rem; }
+    form.gate p { margin: 0 0 14px; color: var(--ink-secondary); font-size: 0.86rem; }
+    form.gate input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 0.9rem; }
+    form.gate button { margin-top: 12px; width: 100%; padding: 11px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font-family: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .error { color: #b91c1c; font-size: 0.85rem; margin-top: 12px; }
+
+    @media (max-width: 760px) {
+      .cards, .cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <form class="gate" id="gate" hidden>
+      <h1>لوحة إحصائيات مسار CV</h1>
+      <p>الصق مفتاح الوصول (اللينك الكامل أو المفتاح لوحده).</p>
+      <input id="tokenInput" type="text" autocomplete="off" spellcheck="false" placeholder="مفتاح الوصول" />
+      <button type="submit">عرض الأرقام</button>
+      <p class="error" id="gateError" hidden>المفتاح غير صحيح.</p>
+    </form>
+
+    <div id="dash" hidden>
+      <header class="page-head">
+        <h1>لوحة إحصائيات مسار CV</h1>
+        <span class="stamp" id="stamp"></span>
+      </header>
+
+      <div class="cards">
+        <div class="card">
+          <div class="label">الزيارات (فتح الصفحة)</div>
+          <div class="value" id="totalVisits">—</div>
+          <div class="hint">تراكمي — هو الرقم الظاهر على الموقع</div>
+        </div>
+        <div class="card">
+          <div class="label">الزوار (متصفحات مختلفة)</div>
+          <div class="value" id="totalVisitors">—</div>
+          <div class="hint">تراكمي — رقم مش ظاهر على الموقع</div>
+        </div>
+        <div class="card">
+          <div class="label">الفحوصات</div>
+          <div class="value" id="totalAnalyses">—</div>
+          <div class="hint">تراكمي — ظاهر على الموقع</div>
+        </div>
+        <div class="card">
+          <div class="label">ضغطات واتساب</div>
+          <div class="value" id="totalWa">—</div>
+          <div class="hint">خاص — مش ظاهر على الموقع</div>
+        </div>
+        <div class="card">
+          <div class="label">زوار رجعوا تاني</div>
+          <div class="value" id="totalReturning">—</div>
+          <div class="hint">ظهروا في أكتر من يوم</div>
+        </div>
+        <div class="card">
+          <div class="label">نسبة اللي عملوا فحص</div>
+          <div class="value" id="conversion">—</div>
+          <div class="hint" id="conversionHint">من إجمالي الزوار</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>آخر ٣٠ يوم</h2>
+        <table>
+          <thead>
+            <tr><th>اليوم</th><th>زيارات</th><th>زوار</th><th>فحوصات</th><th>ضغطات واتساب</th></tr>
+          </thead>
+          <tbody id="dailyBody"></tbody>
+        </table>
+        <p class="empty" id="dailyEmpty" hidden>مفيش تفاصيل يومية لسه — الأرقام التراكمية فوق.</p>
+      </section>
+
+      <div class="cols">
+        <section class="panel">
+          <h2>مصادر الزيارة</h2>
+          <div class="bars" id="sources"></div>
+        </section>
+        <section class="panel">
+          <h2>البلدان</h2>
+          <div class="bars" id="countries"></div>
+        </section>
+        <section class="panel">
+          <h2>الأجهزة</h2>
+          <div class="bars" id="devices"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SOURCE_LABELS = {
+        facebook: 'فيس بوك',
+        whatsapp: 'واتساب',
+        google: 'جوجل',
+        direct: 'مباشر',
+        instagram: 'إنستجرام',
+        tiktok: 'تيك توك',
+        search: 'محركات بحث',
+        other: 'مواقع تانية',
+        unknown: 'غير معروف'
+      };
+      var DEVICE_LABELS = { mobile: 'موبايل', desktop: 'كمبيوتر', tablet: 'تابلت' };
+      var COUNTRY_LABELS = {
+        EG: 'مصر', SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', BH: 'البحرين',
+        OM: 'عمان', JO: 'الأردن', LB: 'لبنان', SY: 'سوريا', PS: 'فلسطين', IQ: 'العراق',
+        YE: 'اليمن', SD: 'السودان', LY: 'ليبيا', MA: 'المغرب', TN: 'تونس', DZ: 'الجزائر',
+        US: 'أمريكا', GB: 'بريطانيا', DE: 'ألمانيا', FR: 'فرنسا', TR: 'تركيا', CA: 'كندا'
+      };
+
+      var app = document.getElementById('app');
+      var gate = document.getElementById('gate');
+      var gateError = document.getElementById('gateError');
+      var dash = document.getElementById('dash');
+
+      function keyFromUrl() {
+        var params = new URLSearchParams(window.location.search);
+        return (params.get('k') || '').trim();
+      }
+
+      function fmt(n) {
+        try { return new Intl.NumberFormat('en-US').format(n); } catch (e) { return String(n); }
+      }
+
+      function bars(container, rows, labels) {
+        container.innerHTML = '';
+        if (!rows || !rows.length) {
+          var p = document.createElement('p');
+          p.className = 'empty';
+          p.textContent = 'مفيش بيانات لسه.';
+          container.appendChild(p);
+          return;
+        }
+        var max = rows.reduce(function (m, r) { return Math.max(m, r.count); }, 0) || 1;
+        rows.forEach(function (row) {
+          var wrap = document.createElement('div');
+          wrap.className = 'bar-row';
+          var name = document.createElement('span');
+          name.textContent = (labels && labels[row.key]) || row.key || '—';
+          var track = document.createElement('span');
+          track.className = 'bar-track';
+          var fill = document.createElement('span');
+          fill.className = 'bar-fill';
+          fill.style.width = Math.round((row.count / max) * 100) + '%';
+          track.appendChild(fill);
+          var num = document.createElement('span');
+          num.className = 'bar-num';
+          num.textContent = fmt(row.count);
+          wrap.appendChild(name);
+          wrap.appendChild(track);
+          wrap.appendChild(num);
+          container.appendChild(wrap);
+        });
+      }
+
+      function render(data) {
+        document.getElementById('totalVisits').textContent = fmt(data.totals.visits);
+        document.getElementById('totalAnalyses').textContent = fmt(data.totals.analyses);
+        document.getElementById('totalWa').textContent = fmt(data.totals.wa);
+
+        var visitors = data.visitors || { unique: 0, returning: 0, analyzed: 0 };
+        document.getElementById('totalVisitors').textContent = fmt(visitors.unique);
+        document.getElementById('totalReturning').textContent = fmt(visitors.returning);
+        var rate = visitors.unique ? Math.round((visitors.analyzed / visitors.unique) * 100) : 0;
+        var conversionEl = document.getElementById('conversion');
+        conversionEl.textContent = rate + '%';
+        conversionEl.classList.add('small');
+        document.getElementById('conversionHint').textContent =
+          fmt(visitors.analyzed) + ' زائر من ' + fmt(visitors.unique) + ' عملوا فحص';
+
+        var stamp = document.getElementById('stamp');
+        var when = new Date(data.updated);
+        stamp.textContent = 'آخر تحديث: ' + when.toLocaleString('ar-EG', { hour12: true });
+
+        var body = document.getElementById('dailyBody');
+        body.innerHTML = '';
+        (data.daily || []).forEach(function (row) {
+          var tr = document.createElement('tr');
+          [row.day, fmt(row.visits), fmt(row.visitors || 0), fmt(row.analyses), fmt(row.wa)].forEach(function (text, index) {
+            var td = document.createElement('td');
+            td.textContent = text;
+            if (index > 0) td.className = 'num';
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+        document.getElementById('dailyEmpty').hidden = !!(data.daily && data.daily.length);
+
+        bars(document.getElementById('sources'), data.sources, SOURCE_LABELS);
+        bars(document.getElementById('countries'), data.countries, COUNTRY_LABELS);
+        bars(document.getElementById('devices'), data.devices, DEVICE_LABELS);
+
+        gate.hidden = true;
+        dash.hidden = false;
+      }
+
+      function load(key) {
+        fetch('/api/private/stats?k=' + encodeURIComponent(key), { cache: 'no-store' })
+          .then(function (response) {
+            if (response.status === 401) throw new Error('unauthorized');
+            if (!response.ok) throw new Error('unavailable');
+            return response.json();
+          })
+          .then(render)
+          .catch(function (error) {
+            gate.hidden = false;
+            dash.hidden = true;
+            gateError.hidden = error.message !== 'unauthorized';
+            gateError.textContent = error.message === 'unauthorized' ? 'المفتاح غير صحيح.' : 'تعذّر تحميل الأرقام، جرّب تاني.';
+          });
+      }
+
+      gate.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var value = document.getElementById('tokenInput').value.trim();
+        if (!value) return;
+        var match = value.match(/[?&]k=([^&]+)/);
+        var key = match ? decodeURIComponent(match[1]) : value;
+        var url = new URL(window.location.href);
+        url.searchParams.set('k', key);
+        window.history.replaceState(null, '', url.toString());
+        load(key);
+      });
+
+      var key = keyFromUrl();
+      if (key) load(key);
+      else gate.hidden = false;
+    })();
+  </script>
+</body>
+</html>
