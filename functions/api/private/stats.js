@@ -17,6 +17,25 @@ const json = (data, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+function cairoStamp(date) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    })
+      .format(date)
+      .replace(',', '');
+  } catch (error) {
+    return date.toISOString();
+  }
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const key = url.searchParams.get('k') || request.headers.get('x-stats-key') || '';
@@ -95,6 +114,7 @@ export async function onRequestGet({ request, env }) {
       grouped('device'),
     ]);
 
+    const now = new Date();
     const lastDay = (await env.DB.prepare('SELECT MAX(day) AS d FROM daily').all()).results?.[0]?.d || null;
 
     return json({
@@ -105,7 +125,9 @@ export async function onRequestGet({ request, env }) {
       countries: countries.map((r) => ({ key: r.k, count: Number(r.c) || 0 })),
       devices: devices.map((r) => ({ key: r.k, count: Number(r.c) || 0 })),
       last_day: lastDay,
-      updated: new Date().toISOString(),
+      updated: now.toISOString(),
+      updated_cairo: cairoStamp(now),
+      timezone: 'Africa/Cairo',
     });
   } catch (error) {
     return json({ error: 'unavailable' }, 503);

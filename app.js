@@ -29,9 +29,21 @@
   };
 
   const PAGE_PARAMS = new URLSearchParams(window.location.search);
-  /* The team's bookmark carries ?internal=1, and the version beacon reloads the
-     page with ?v=… — neither should count toward the public numbers. */
-  const SKIP_COUNT = PAGE_PARAMS.get('internal') === '1' || PAGE_PARAMS.has('v');
+  /* Team traffic never counts. Opening the site once with ?internal=1 stores the
+     flag in this browser, so every later normal visit is skipped too. The flag
+     stays until the browser data is cleared, or until the site is opened with
+     ?internal=0. The version beacon's ?v=… reload never counts either. */
+  const INTERNAL_KEY = 'masar-cv:internal';
+  const INTERNAL_PARAM = PAGE_PARAMS.get('internal');
+  let internalStored = false;
+  try {
+    if (INTERNAL_PARAM === '1') localStorage.setItem(INTERNAL_KEY, '1');
+    else if (INTERNAL_PARAM === '0') localStorage.removeItem(INTERNAL_KEY);
+    internalStored = localStorage.getItem(INTERNAL_KEY) === '1';
+  } catch (error) {
+    /* storage blocked: the parameter alone decides */
+  }
+  const SKIP_COUNT = INTERNAL_PARAM === '1' || internalStored || PAGE_PARAMS.has('v');
 
   /* A random local id so the dashboard can tell visits from visitors and see
      who came back. It is random, it never leaves this browser except as a
