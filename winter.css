@@ -1,0 +1,30 @@
+/* ==========================================================================
+   مسار CV — طبقة الشتاء
+   زخرفة فقط: ندف ثلج على canvas واحد فوق الصفحة. لا تلمس أي عنصر تفاعلي
+   (pointer-events: none)، وتُخفى عند الطباعة وعند طلب تقليل الحركة.
+   ========================================================================== */
+
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 40;
+  /* لا نلوّن الخلفية: الندف فقط هي المرسومة */
+  background: transparent;
+}
+
+/* لو المستخدم طالب حركة أقل، لا نرسم الطبقة من الأساس (والـJS يتوقف أيضًا) */
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer {
+    display: none;
+  }
+}
+
+@media print {
+  .snow-layer {
+    display: none;
+  }
+}

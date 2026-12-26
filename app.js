@@ -24,8 +24,8 @@
      browser saw is shown instead of hiding the block; with nothing stored the
      block stays hidden rather than showing a wrong number. */
   const COUNTER = {
-    hitUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/visits',
-    getUrl: 'https://abacus.jasoncameron.dev/get/masar-cv/visits',
+    hitUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/visits2',
+    getUrl: 'https://abacus.jasoncameron.dev/get/masar-cv/visits2',
     dayKey: 'masar-cv:visit-day',
     cacheKey: 'masar-cv:last-visits',
     timeoutMs: 8000,
@@ -143,8 +143,8 @@
      Nothing is awaited and nothing is shown: a failure stays silent, so the
      page behaves exactly as it would without them. */
   const METRICS = {
-    analysesUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/analyses',
-    waClicksUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/wa-clicks',
+    analysesUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/analyses2',
+    waClicksUrl: 'https://abacus.jasoncameron.dev/hit/masar-cv/wa-clicks2',
   };
 
   function pingCounter(url) {
