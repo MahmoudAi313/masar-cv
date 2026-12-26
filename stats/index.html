@@ -132,12 +132,12 @@
         <div class="card">
           <div class="label">زوار رجعوا تاني</div>
           <div class="value" id="totalReturning">—</div>
-          <div class="hint">ظهروا في أكتر من يوم</div>
+          <div class="hint">من أول التشغيل — بيبدأ يبان بعد يومين</div>
         </div>
         <div class="card">
           <div class="label">نسبة اللي عملوا فحص</div>
           <div class="value" id="conversion">—</div>
-          <div class="hint" id="conversionHint">من إجمالي الزوار</div>
+          <div class="hint" id="conversionHint">من أول التشغيل</div>
         </div>
       </div>
 
@@ -242,15 +242,20 @@
         document.getElementById('totalAnalyses').textContent = fmt(data.totals.analyses);
         document.getElementById('totalWa').textContent = fmt(data.totals.wa);
 
-        var visitors = data.visitors || { unique: 0, returning: 0, analyzed: 0 };
+        var visitors = data.visitors || { unique: 0, returning: 0, analyzed: 0, new_unique: 0, new_analyzed: 0 };
         document.getElementById('totalVisitors').textContent = fmt(visitors.unique);
         document.getElementById('totalReturning').textContent = fmt(visitors.returning);
-        var rate = visitors.unique ? Math.round((visitors.analyzed / visitors.unique) * 100) : 0;
         var conversionEl = document.getElementById('conversion');
-        conversionEl.textContent = rate + '%';
+        var conversionHint = document.getElementById('conversionHint');
+        if (visitors.new_unique > 0) {
+          var rate = Math.round((visitors.new_analyzed / visitors.new_unique) * 100);
+          conversionEl.textContent = rate + '%';
+          conversionHint.textContent = fmt(visitors.new_analyzed) + ' زائر من ' + fmt(visitors.new_unique) + ' عملوا فحص';
+        } else {
+          conversionEl.textContent = '—';
+          conversionHint.textContent = 'من أول التشغيل — الـ15 فحص اتعملوا قبل ما العدّ الجديد يبدأ';
+        }
         conversionEl.classList.add('small');
-        document.getElementById('conversionHint').textContent =
-          fmt(visitors.analyzed) + ' زائر من ' + fmt(visitors.unique) + ' عملوا فحص';
 
         var stamp = document.getElementById('stamp');
         var when = new Date(data.updated);
