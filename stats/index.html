@@ -259,7 +259,21 @@
 
         var stamp = document.getElementById('stamp');
         var when = new Date(data.updated);
-        stamp.textContent = 'آخر تحديث: ' + when.toLocaleString('ar-EG', { hour12: true });
+        var whenText;
+        try {
+          whenText = new Intl.DateTimeFormat('ar-EG', {
+            timeZone: 'Africa/Cairo',
+            day: 'numeric',
+            month: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          }).format(when);
+        } catch (error) {
+          whenText = when.toISOString();
+        }
+        stamp.textContent = 'آخر تحديث: ' + whenText + ' بتوقيت القاهرة';
 
         var body = document.getElementById('dailyBody');
         body.innerHTML = '';
