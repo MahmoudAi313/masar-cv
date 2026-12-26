@@ -34,8 +34,19 @@ function deviceOf(userAgent) {
   return 'desktop';
 }
 
+/* Days are Cairo days, so the dashboard's daily table matches the clock the
+   user reads on the site. */
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch (error) {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 async function visitorKey(raw) {
