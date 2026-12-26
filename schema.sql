@@ -26,8 +26,14 @@ CREATE TABLE IF NOT EXISTS visitors (
   PRIMARY KEY (day, visitor)
 );
 
+-- 'visitors', 'returning' and 'analyzed' are starting points, not live
+-- counters: the site was already showing 72 visits before this system ran, so
+-- the visitor total starts from the same 72 instead of looking broken.
 INSERT INTO counters (name, value) VALUES
   ('visits', 72),
   ('analyses', 15),
-  ('wa', 11)
+  ('wa', 11),
+  ('visitors', 72),
+  ('returning', 0),
+  ('analyzed', 0)
 ON CONFLICT(name) DO NOTHING;
