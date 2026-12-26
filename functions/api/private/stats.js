@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
     const since = "date('now','-29 day')";
 
     const totalsRows = (await env.DB.prepare('SELECT name, value FROM counters').all()).results || [];
-    const totals = { visits: 0, analyses: 0, wa: 0 };
+    const totals = { visits: 0, analyses: 0, wa: 0, visitors: 0, returning: 0, analyzed: 0 };
     for (const row of totalsRows) {
       if (row.name in totals) totals[row.name] = Number(row.value) || 0;
     }
@@ -43,10 +43,17 @@ export async function onRequestGet({ request, env }) {
       await env.DB.prepare('SELECT COUNT(DISTINCT visitor) AS a FROM visitors WHERE analyzed = 1').all()
     ).results?.[0];
 
+    /* The site already showed 72 visits before this counter existed, so the
+       visitor totals start from the same 72 and only grow from real traffic. */
+    const newUnique = Number(uniqueRow?.u) || 0;
+    const newReturning = Number(returningRow?.r) || 0;
+    const newAnalyzed = Number(analyzedRow?.a) || 0;
     const visitors = {
-      unique: Number(uniqueRow?.u) || 0,
-      returning: Number(returningRow?.r) || 0,
-      analyzed: Number(analyzedRow?.a) || 0,
+      unique: totals.visitors + newUnique,
+      returning: totals.returning + newReturning,
+      analyzed: totals.analyzed + newAnalyzed,
+      new_unique: newUnique,
+      new_analyzed: newAnalyzed,
     };
 
     const dailyRows =
