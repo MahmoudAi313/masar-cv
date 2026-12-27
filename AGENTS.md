@@ -17,7 +17,7 @@ Short handoff guide for any developer or AI coding agent working on this reposit
    - Resume parsing runs strictly in the browser via local copies in `assets/vendor/` (`pdf.min.js`, `pdf.worker.min.js`, `mammoth.browser.min.js`). Never upload CV text or PII to any server.
 3. **Local fonts & theme:**
    - Cairo `.woff2` fonts in `assets/fonts/`.
-   - Winter theme in `winter.css` and `winter.js` (keep `winter.css?v=1` / `winter.js?v=1`).
+   - Winter theme in `winter.css?v=2` and `winter.js?v=2` (snow behind cards, subtle hero/offer glow, auto-expires automatically after `2027-01-31` Cairo time).
 4. **Scoring invariant in `app.js`:**
    - Every scored check uses `record(id, category, weight, earned, finding)` so impact badges sum to `100 - score`.
    - Use `note(id, category, finding)` for informational/privacy/integrity alerts (Arabic PDF integrity, National ID 14-digit check, religion warning, military status, `ITI/NTI/DEPI/ALX`) so the invariant stays intact.
