@@ -2373,3 +2373,41 @@ textarea:focus {
   font-weight: 800;
   color: var(--ink-secondary);
 }
+
+/* Arabic / PDF Text Integrity Alert ------------------------------------- */
+.integrity-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  border: 1px solid #fcd34d;
+  color: #78350f;
+}
+
+.integrity-body {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.integrity-body strong {
+  display: block;
+  font-size: 0.96rem;
+  margin-bottom: 3px;
+}
+
+.integrity-body p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.integrity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
