@@ -6,13 +6,20 @@
   <title>مسار CV | فاحص توافق السيرة الذاتية ATS — مع أ. محمود إبراهيم</title>
   <meta name="description" content="ارفع سيرتك الذاتية (PDF أو DOCX) واحصل على تحليل دقيق ومجاني لتوافقها مع أنظمة الفرز الآلي ATS مع تحديد مكان كل خطأ وطريقة تصحيحه، وإمكانية إرسال التقرير مباشرة عبر واتساب لأ. محمود إبراهيم." />
   <meta property="og:title" content="مسار CV | فاحص توافق السيرة الذاتية ATS" />
-  <meta property="og:description" content="تحليل دقيق ومجاني داخل متصفحك يحدد مكان كل خطأ في الـ CV مع شرح تفاعلي وتواصل مباشر عبر واتساب." />
+  <meta property="og:description" content="تحليل دقيق لسوق العمل المصري داخل متصفحك يحدد مكان كل خطأ في الـ CV وطريقة تصحيحه مع تواصل مباشر عبر واتساب." />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_EG" />
   <meta property="og:url" content="https://masar-cv-eg.pages.dev/" />
-  <meta property="og:image" content="https://masar-cv-eg.pages.dev/assets/og-poster.png" />
+  <meta property="og:image" content="https://masar-cv-eg.pages.dev/assets/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://masar-cv-eg.pages.dev/assets/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="مسار CV — فاحص توافق السيرة الذاتية مع أنظمة ATS" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="مسار CV | فاحص توافق السيرة الذاتية ATS" />
+  <meta name="twitter:description" content="افحص سيرتك الذاتية مجاناً واعرف مكان كل خطأ وطريقة تصحيحه — خصوصية كاملة 100%." />
+  <meta name="twitter:image" content="https://masar-cv-eg.pages.dev/assets/og-preview.jpg" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="canonical" href="https://masar-cv-eg.pages.dev/" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -25,7 +32,7 @@
        URL with ?v=<new version> so the browser fetches a fresh copy once. */
     (function () {
       try {
-        var V = '2026-12-26-1';
+        var V = '2026-12-27-1';
         fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
           .then(function (response) { return response.ok ? response.text() : null; })
           .then(function (text) {
@@ -43,7 +50,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <link rel="stylesheet" href="winter.css?v=1" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 </head>
@@ -388,6 +395,18 @@
           </div>
         </div>
 
+        <!-- Arabic / PDF text integrity alert (shown only when reversed, spaced, or corrupted text is detected) -->
+        <div class="integrity-banner hidden" id="textIntegrityBanner" role="alert">
+          <div class="integrity-body">
+            <strong id="integrityTitle">تنبيه في قراءة نص الملف</strong>
+            <p id="integrityDesc"></p>
+          </div>
+          <div class="integrity-actions">
+            <button type="button" class="btn btn-outline hidden" id="fixReversedBtn">إعادة الفحص بعد عكس الحروف</button>
+            <button type="button" class="btn btn-ghost" id="switchToPasteBtn">لصق النص يدوياً</button>
+          </div>
+        </div>
+
         <!-- Summary Hero -->
         <div class="score-summary">
           <div class="gauge-wrap">
@@ -662,6 +681,6 @@
 
   <!-- pdf.js and mammoth.js are loaded from assets/vendor/ only when a PDF or DOCX is uploaded -->
   <script src="winter.js?v=1" defer></script>
-  <script src="app.js?v=9" defer></script>
+  <script src="app.js?v=10" defer></script>
 </body>
 </html>
