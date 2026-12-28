@@ -1,0 +1,3 @@
+# مكتبة OCR وملفات اللغة: نزّلها مرة واحدة بس، وبعد كده المتصفح يستخدم النسخة المحفوظة
+/assets/vendor/tesseract/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مسار CV | فاحص توافق السيرة الذاتية ATS — مع أ. محمود إبراهيم</title>
-  <meta name="description" content="ارفع سيرتك الذاتية (PDF أو DOCX) واحصل على تحليل دقيق ومجاني لتوافقها مع أنظمة الفرز الآلي ATS مع تحديد مكان كل خطأ وطريقة تصحيحه، وإمكانية إرسال التقرير مباشرة عبر واتساب لأ. محمود إبراهيم." />
+  <meta name="description" content="ارفع سيرتك الذاتية (PDF أو DOCX أو صورة) واحصل على تحليل دقيق ومجاني لتوافقها مع أنظمة الفرز الآلي ATS مع تحديد مكان كل خطأ وطريقة تصحيحه، وإمكانية إرسال التقرير مباشرة عبر واتساب لأ. محمود إبراهيم." />
   <meta property="og:title" content="مسار CV | فاحص توافق السيرة الذاتية ATS" />
   <meta property="og:description" content="تحليل دقيق لسوق العمل المصري داخل متصفحك يحدد مكان كل خطأ في الـ CV وطريقة تصحيحه مع تواصل مباشر عبر واتساب." />
   <meta property="og:type" content="website" />
@@ -32,7 +32,7 @@
        URL with ?v=<new version> so the browser fetches a fresh copy once. */
     (function () {
       try {
-        var V = '2026-12-28-1';
+        var V = '2026-12-28-2';
         fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
           .then(function (response) { return response.ok ? response.text() : null; })
           .then(function (text) {
@@ -50,7 +50,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <link rel="stylesheet" href="winter.css?v=3" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 </head>
@@ -92,7 +92,7 @@
         <div class="hero-copy">
           <h1>افحص سيرتك الذاتية واعرف مكان كل خطأ في <span>ATS</span></h1>
           <p class="hero-lead">
-            ارفع ملف الـ CV بصيغة PDF أو DOCX وخذ تقريراً دقيقاً يحدد لك <strong>فين الخطأ بالظبط، ليه بيضرك، وإزاي تصلحه بمثال جاهز</strong> — داخل متصفحك مباشرة وبخصوصية كاملة 100%.
+            ارفع ملف الـ CV بصيغة PDF أو DOCX أو صورة من موبايلك وخذ تقريراً دقيقاً يحدد لك <strong>فين الخطأ بالظبط، ليه بيضرك، وإزاي تصلحه بمثال جاهز</strong> — داخل متصفحك مباشرة وبخصوصية كاملة 100%.
           </p>
 
           <div class="hero-actions">
@@ -172,7 +172,7 @@
                   <div class="mock-file-fly">CV.pdf</div>
                   <div class="mock-drop-box">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>ارفع PDF أو DOCX</span>
+                    <span>ارفع PDF أو Word أو صورة</span>
                   </div>
                 </div>
               </div>
@@ -275,7 +275,7 @@
       <div class="container">
         <div class="section-head">
           <h2>ابدأ بفحص سيرتك الذاتية مجانًا</h2>
-          <p>ارفع ملف PDF أو Word، أو الصق النص مباشرة. هتتعرف على نقاط القوة وأهم فرص التحسين قبل التقديم على الوظيفة.</p>
+          <p>ارفع ملف PDF أو Word أو صورة من موبايلك، أو الصق النص مباشرة. هتتعرف على نقاط القوة وأهم فرص التحسين قبل التقديم على الوظيفة.</p>
         </div>
 
         <div class="analyzer-shell">
@@ -288,7 +288,7 @@
             <!-- Upload Mode -->
             <div class="mode-panel" id="panelUpload">
               <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="اضغط لاختيار ملف السيرة الذاتية أو اسحبه هنا">
-                <input type="file" id="cvFile" accept=".pdf,.docx,.txt,.md" hidden />
+                <input type="file" id="cvFile" accept=".pdf,.docx,.txt,.md,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
                 <div class="dropzone-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -297,7 +297,7 @@
                   </svg>
                 </div>
                 <p class="dropzone-title">اسحب ملف الـ CV هنا أو <span>اختر من جهازك</span></p>
-                <p class="dropzone-hint">يدعم PDF و DOCX و TXT — حتى 10 ميجابايت · يتم الفحص محلياً دون رفع</p>
+                <p class="dropzone-hint">يدعم PDF و DOCX و TXT وصور السيرة (JPG / PNG) — حتى 10 ميجابايت · يتم الفحص محلياً دون رفع</p>
               </div>
 
               <div class="selected-file hidden" id="selectedFileCard">
@@ -375,6 +375,7 @@
             <div class="scan-progress">
               <div class="scan-progress-fill" id="scanProgressFill"></div>
             </div>
+            <p class="scan-hint hidden" id="scanHint">أول مرة بس — بعد كده الموقع بيبقى جاهز على طول</p>
           </div>
         </div>
       </div>
@@ -679,8 +680,8 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- pdf.js and mammoth.js are loaded from assets/vendor/ only when a PDF or DOCX is uploaded -->
+  <!-- pdf.js, mammoth.js and tesseract.js are loaded from assets/vendor/ only when the matching file type is uploaded -->
   <script src="winter.js?v=3" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="app.js?v=12" defer></script>
 </body>
 </html>
