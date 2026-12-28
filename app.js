@@ -16,7 +16,14 @@
     pdfjs: 'assets/vendor/pdf.min.js',
     pdfjsWorker: 'assets/vendor/pdf.worker.min.js',
     mammoth: 'assets/vendor/mammoth.browser.min.js',
+    tesseract: 'assets/vendor/tesseract/tesseract.min.js',
+    tesseractWorker: 'assets/vendor/tesseract/worker.min.js',
+    tesseractCore: 'assets/vendor/tesseract',
+    tesseractLang: 'assets/vendor/tesseract/lang',
   };
+
+  // صور السيرة: بتتقرأ بـ OCR جوه المتصفح (عربي + إنجليزي)، والمكتبة مش بتتحمّل غير لما حد يرفع صورة.
+  const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
 
   /* Usage numbers — our own Cloudflare Function (functions/api) with the
      site's D1 database. No cookies, no localStorage, no IP fingerprinting: a
@@ -683,8 +690,87 @@ linkedin.com/in/saramansour
     return { text: pages.join('\n\n'), pageCount: pdf.numPages, multiColumnPages };
   }
 
-  async function extractTextFromFile(file) {
+  async function ensureTesseract() {
+    if (!window.Tesseract) await loadScriptOnce(VENDOR.tesseract);
+    return window.Tesseract;
+  }
+
+  /* Scales the photo down to something OCR handles fast, on a white background
+     so transparent PNGs stay readable. Nothing leaves the browser. */
+  async function prepareImageForOcr(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('تعذر فتح الصورة. جرّب صورة أوضح أو ارفع نسخة PDF أو Word.'));
+        el.src = url;
+      });
+      const maxSide = 1800;
+      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+      const width = Math.max(1, Math.round(image.naturalWidth * scale));
+      const height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(image, 0, 0, width, height);
+      return canvas.toDataURL('image/png');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  /* OCR محلي بالكامل: ملفات Tesseract من assets/vendor/ فقط، مفيش أي طلب لسيرفر
+     خارجي. لو النتيجة ضعيفة بنقول للمستخدم بصراحة بدل ما نطلّع تقرير من نص متقطّع. */
+  async function readImageOcr(file, onProgress) {
+    const report = (percent, label) => {
+      if (typeof onProgress === 'function') onProgress(percent, label);
+    };
+
+    report(4, 'بنجهز صورتك...');
+    const Tesseract = await ensureTesseract();
+    if (!Tesseract) throw new Error('تعذر تحميل قارئ الصور. جرّب رفع نسخة PDF أو Word.');
+
+    const image = await prepareImageForOcr(file);
+
+    const result = await Tesseract.recognize(image, 'ara+eng', {
+      workerPath: VENDOR.tesseractWorker,
+      corePath: VENDOR.tesseractCore,
+      langPath: VENDOR.tesseractLang,
+      workerBlobURL: false,
+      gzip: true,
+      logger: (message) => {
+        const part = typeof message.progress === 'number' ? message.progress : 0;
+        if (message.status === 'loading tesseract core') report(6 + part * 12, 'بنجهز قارئ الصور...');
+        else if (message.status === 'loading language traineddata') report(18 + part * 26, 'بنحمّل اللغة العربية والإنجليزية...');
+        else if (message.status === 'initializing api') report(44 + part * 8, 'بنجهز القراءة...');
+        else if (message.status === 'recognizing text') report(52 + part * 42, 'بنقرأ صورتك...');
+      },
+    });
+
+    const text = String(result?.data?.text || '').replace(/\r/g, '');
+    const confidence = Number(result?.data?.confidence || 0);
+    const letters = (text.match(/[\u0600-\u06FFa-zA-Z]/g) || []).length;
+
+    if (text.trim().length < 120 || letters < 90) {
+      throw new Error('مش قادرين نقرأ السيرة من الصورة دي. جرّب صورة أوضح وبإضاءة أحسن، أو ارفع نسخة PDF أو Word.');
+    }
+    if (confidence > 0 && confidence < 55) {
+      throw new Error('جودة قراءة الصورة ضعيفة (' + Math.round(confidence) + '%)، والتقرير منها مش هيكون دقيق. ارفع نسخة PDF أو Word بدالها، أو صورة أوضح.');
+    }
+
+    report(98, 'بنحلل النص...');
+    return { text, pageCount: null, multiColumnPages: 0, ocrConfidence: Math.round(confidence) };
+  }
+
+  async function extractTextFromFile(file, onProgress) {
     const name = file.name.toLowerCase();
+    const ext = name.split('.').pop();
+
+    if (IMAGE_EXTS.includes(ext)) return readImageOcr(file, onProgress);
 
     if (name.endsWith('.txt') || name.endsWith('.md')) {
       return { text: await file.text(), pageCount: null, multiColumnPages: 0 };
@@ -699,7 +785,7 @@ linkedin.com/in/saramansour
       return { text: result.value || '', pageCount: null, multiColumnPages: 0 };
     }
 
-    throw new Error('صيغة الملف غير مدعومة حالياً. يرجى رفع ملف PDF أو DOCX أو TXT.');
+    throw new Error('صيغة الملف غير مدعومة حالياً. يرجى رفع ملف PDF أو DOCX أو TXT أو صورة (JPG / PNG).');
   }
 
   /* ==========================================================================
@@ -1847,15 +1933,16 @@ linkedin.com/in/saramansour
     }
 
     const ext = file.name.split('.').pop().toLowerCase();
-    if (!['pdf', 'docx', 'txt', 'md'].includes(ext)) {
-      showError('صيغة الملف غير مدعومة. اختر ملف PDF أو DOCX أو TXT.');
+    const isImage = IMAGE_EXTS.includes(ext);
+    if (!['pdf', 'docx', 'txt', 'md'].includes(ext) && !isImage) {
+      showError('صيغة الملف غير مدعومة. اختر ملف PDF أو DOCX أو TXT أو صورة (JPG / PNG).');
       return;
     }
 
     // A real CV replaces anything a sample had put in the form.
     setMode('upload');
     state.selectedFile = file;
-    $('selectedFileExt').textContent = ext.toUpperCase();
+    $('selectedFileExt').textContent = ext === 'jpeg' ? 'JPG' : ext.toUpperCase();
     $('selectedFileName').textContent = file.name;
     $('selectedFileSize').textContent = formatBytes(file.size);
     $('selectedFileCard').classList.remove('hidden');
@@ -1984,7 +2071,7 @@ linkedin.com/in/saramansour
      12. Scan animation
      ========================================================================== */
 
-  async function runScanAnimation(workPromise) {
+  async function runScanAnimation(workPromise, liveProgress) {
     const form = $('analyzerForm');
     const scan = $('scanningState');
     const bar = $('scanProgressFill');
@@ -1995,12 +2082,13 @@ linkedin.com/in/saramansour
     bar.style.width = '18%';
     stepText.textContent = 'استخراج النص وفحص الأعمدة وقابلية القراءة للـ ATS...';
 
-    const first = setTimeout(() => {
+    // قراءة صورة بتاخد وقت، فبنعرض النسبة الحقيقية بدل شريط تقريبي.
+    const first = liveProgress ? null : setTimeout(() => {
       bar.style.width = '52%';
       stepText.textContent = 'تحديد الأقسام والسطور وفحص بيانات التواصل...';
     }, 450);
 
-    const second = setTimeout(() => {
+    const second = liveProgress ? null : setTimeout(() => {
       bar.style.width = '84%';
       stepText.textContent = 'تحليل الإنجازات والأخطاء اللغوية ومطابقة الكلمات...';
     }, 920);
@@ -2090,6 +2178,17 @@ linkedin.com/in/saramansour
       return;
     }
 
+    const scanBar = $('scanProgressFill');
+    const scanText = $('scanStepText');
+    const onImageProgress = (percent, label) => {
+      const value = Math.max(4, Math.min(97, Math.round(percent)));
+      scanBar.style.width = `${value}%`;
+      scanText.textContent = `${label} ${value}%`;
+    };
+    const isImageUpload = state.mode === 'upload'
+      && state.selectedFile
+      && IMAGE_EXTS.includes(state.selectedFile.name.split('.').pop().toLowerCase());
+
     try {
       const report = await runScanAnimation((async () => {
         let rawText = '';
@@ -2099,7 +2198,10 @@ linkedin.com/in/saramansour
 
         if (state.mode === 'upload') {
           fileName = state.selectedFile.name;
-          const extracted = await extractTextFromFile(state.selectedFile);
+          const extracted = await extractTextFromFile(
+            state.selectedFile,
+            isImageUpload ? onImageProgress : null,
+          );
           rawText = extracted.text;
           pageCount = extracted.pageCount;
           multiColumnPages = extracted.multiColumnPages || 0;
@@ -2122,7 +2224,7 @@ linkedin.com/in/saramansour
         };
         state.lastInputContext = ctx;
         return analyze(ctx);
-      })());
+      })(), isImageUpload ? onImageProgress : null);
       renderReport(report);
       sendHit('a');
     } catch (error) {
