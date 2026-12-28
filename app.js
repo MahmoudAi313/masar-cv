@@ -2079,6 +2079,7 @@ linkedin.com/in/saramansour
 
     form.classList.add('hidden');
     scan.classList.remove('hidden');
+    $('scanHint').classList.toggle('hidden', !liveProgress);
     bar.style.width = '18%';
     stepText.textContent = 'استخراج النص وفحص الأعمدة وقابلية القراءة للـ ATS...';
 
@@ -2108,6 +2109,7 @@ linkedin.com/in/saramansour
       throw error;
     } finally {
       scan.classList.add('hidden');
+      $('scanHint').classList.add('hidden');
       form.classList.remove('hidden');
       bar.style.width = '0%';
     }

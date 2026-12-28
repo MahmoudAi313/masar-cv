@@ -1187,6 +1187,14 @@ textarea:focus {
   font-size: 0.92rem;
 }
 
+.scan-hint {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
 .scan-progress {
   max-width: 340px;
   height: 7px;
